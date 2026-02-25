@@ -33,11 +33,30 @@ app.use(
 
 // CORS configuration - optimized for production
 const corsOptions = {
-  origin: process.env.CORS_ORIGIN
-    ? process.env.CORS_ORIGIN.split(',')
-    : process.env.NODE_ENV === 'production'
-    ? false // Disable in production if not set
-    : true, // Allow all in development
+  origin: (origin, callback) => {
+    // Allowed origins list
+    const allowedOrigins = process.env.CORS_ORIGIN
+      ? process.env.CORS_ORIGIN.split(',').map(o => o.trim())
+      : [];
+
+    // In development, allow all origins
+    if (process.env.NODE_ENV !== 'production') {
+      return callback(null, true);
+    }
+
+    // In production, check if origin is allowed
+    if (!origin || allowedOrigins.includes(origin) || allowedOrigins.some(allowed => {
+      // Allow all Vercel preview URLs: *.vercel.app
+      if (allowed.includes('vercel.app') && origin?.includes('vercel.app')) {
+        return true;
+      }
+      return origin === allowed;
+    })) {
+      callback(null, true);
+    } else {
+      callback(new Error('CORS not allowed'));
+    }
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PATCH', 'DELETE', 'PUT', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
