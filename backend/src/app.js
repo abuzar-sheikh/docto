@@ -31,30 +31,32 @@ app.use(
   }),
 );
 
-// CORS configuration - optimized for production
-const allowedOrigins = [
-  "http://localhost:3000",
-  "http://localhost:5173",
-  "https://doctofrontend.vercel.app",
-  // "https://doctofrontend-aqccfprs8-abuzar-sheikhs-projects.vercel.app",
-];
+// CORS configuration - Vercel serverless compatible
+const localOrigins = ["http://localhost:3000", "http://localhost:5173"];
 
 app.use(
   cors({
     origin: function (origin, callback) {
+      // Allow requests with no origin (mobile apps, curl, etc)
       if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error("Not allowed by CORS"));
+
+      // Allow localhost origins
+      if (localOrigins.includes(origin)) return callback(null, true);
+
+      // Allow ALL Vercel domains (*.vercel.app) - includes production & preview URLs
+      if (origin.endsWith(".vercel.app")) return callback(null, true);
+
+      // Reject all other origins
+      return callback(new Error("CORS not allowed"), false);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
+    optionsSuccessStatus: 200, // Important for legacy browsers
   }),
 );
 
-// 🔴 VERY IMPORTANT (missing in your code)
+// Handle ALL preflight OPTIONS requests before routing
 app.options("*", cors());
 
 // Body parsing middleware with size limits
@@ -70,7 +72,7 @@ app.use(cookieParser());
 // Security middleware
 app.use(mongoSanitize()); // Prevent NoSQL injection
 
-// Apply general rate limiting to all API routes
+// Apply rate limiting ONLY to API routes (excludes preflight OPTIONS which are handled by cors)
 app.use(apiPrefix, generalLimiter);
 
 app.use(`${apiPrefix}/auth`, authRoutes);
