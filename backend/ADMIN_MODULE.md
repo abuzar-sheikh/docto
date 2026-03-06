@@ -1,7 +1,3 @@
-# Admin Dashboard Module Documentation
-
-## ✅ Complete Features
-
 ### 1. **Manage Doctors**
 - List all doctors with filters (specialization, availability, verification status)
 - View doctor details
@@ -132,42 +128,6 @@ All admin endpoints require **Admin** role authentication.
 - `isAvailable`: Optional, boolean
 - `isVerified`: Optional, boolean
 
-## Business Logic
-
-### User Management
-- Cannot delete admin users
-- Deleting a doctor user also deletes their doctor profile
-- Role changes are validated against allowed roles
-
-### Doctor Management
-- Verification status can be toggled by admin
-- Doctor availability can be managed
-- Deleting doctor profile does not delete the user account
-
-### Appointment Viewing
-- Admins can view all appointments regardless of status
-- Filters allow comprehensive search and analysis
-- Date range filtering for reporting
-
-## Access Control
-
-- **All endpoints**: Admin role required
-- Uses `restrictTo(ROLES.ADMIN)` middleware
-- Returns 403 if non-admin tries to access
-
-## File Structure
-
-```
-src/
-├── controllers/
-│   └── adminController.js   # Admin CRUD operations
-├── routes/
-│   └── admin.js              # Admin routes
-└── middleware/
-    └── validation.js         # Admin validation rules
-```
-
-## Example Requests
 
 ### Get Dashboard Stats
 ```bash

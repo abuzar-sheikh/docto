@@ -1,18 +1,22 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const doctorSchema = new mongoose.Schema(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      ref: "User",
       required: true,
       unique: true,
     },
+    photo: {
+      type: String,
+      default: "",
+    },
     specialization: {
       type: String,
-      required: [true, 'Specialization is required'],
+      required: [true, "Specialization is required"],
       trim: true,
-      maxlength: [100, 'Specialization cannot exceed 100 characters'],
+      maxlength: [100, "Specialization cannot exceed 100 characters"],
     },
     qualifications: [
       {
@@ -29,25 +33,25 @@ const doctorSchema = new mongoose.Schema(
         year: {
           type: Number,
           required: true,
-          min: [1900, 'Year must be valid'],
-          max: [new Date().getFullYear(), 'Year cannot be in the future'],
+          min: [1900, "Year must be valid"],
+          max: [new Date().getFullYear(), "Year cannot be in the future"],
         },
       },
     ],
     experience: {
       type: Number,
       default: 0,
-      min: [0, 'Experience cannot be negative'],
+      min: [0, "Experience cannot be negative"],
     },
     bio: {
       type: String,
       trim: true,
-      maxlength: [1000, 'Bio cannot exceed 1000 characters'],
+      maxlength: [1000, "Bio cannot exceed 1000 characters"],
     },
     consultationFee: {
       type: Number,
-      required: [true, 'Consultation fee is required'],
-      min: [0, 'Consultation fee cannot be negative'],
+      required: [true, "Consultation fee is required"],
+      min: [0, "Consultation fee cannot be negative"],
     },
     languages: [
       {
@@ -68,7 +72,7 @@ const doctorSchema = new mongoose.Schema(
     timestamps: true,
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
-  }
+  },
 );
 
 // Single field indexes
@@ -82,5 +86,5 @@ doctorSchema.index({ isAvailable: 1, isVerified: 1 }); // Patient: list availabl
 doctorSchema.index({ specialization: 1, isAvailable: 1 }); // Patient: filter by specialization and availability
 doctorSchema.index({ createdAt: -1 }); // For sorting by creation date
 
-const Doctor = mongoose.model('Doctor', doctorSchema);
+const Doctor = mongoose.model("Doctor", doctorSchema);
 export default Doctor;

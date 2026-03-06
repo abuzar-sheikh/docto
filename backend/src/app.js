@@ -1,19 +1,27 @@
-import express from "express";
-import cors from "cors";
-import helmet from "helmet";
-import cookieParser from "cookie-parser";
-import mongoSanitize from "express-mongo-sanitize";
-import { generalLimiter } from "./middleware/rateLimiter.js";
-import { errorHandler } from "./middleware/errorHandler.js";
-import authRoutes from "./routes/auth.js";
-import userRoutes from "./routes/users.js";
-import doctorRoutes from "./routes/doctors.js";
-import appointmentRoutes from "./routes/appointments.js";
-import patientRoutes from "./routes/patients.js";
-import adminRoutes from "./routes/admin.js";
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import mongoSanitize from 'express-mongo-sanitize';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import { generalLimiter } from './middleware/rateLimiter.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import authRoutes from './routes/auth.js';
+import userRoutes from './routes/users.js';
+import doctorRoutes from './routes/doctors.js';
+import appointmentRoutes from './routes/appointments.js';
+import patientRoutes from './routes/patients.js';
+import adminRoutes from './routes/admin.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+
 
 const app = express();
-const apiPrefix = process.env.API_PREFIX || "/api/v1";
+const apiPrefix = process.env.API_PREFIX || '/api/v1';
 
 // Security middleware - Helmet with optimized configuration
 app.use(
@@ -23,56 +31,44 @@ app.use(
         defaultSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
         scriptSrc: ["'self'"],
-        imgSrc: ["'self'", "data:", "https:"],
+        imgSrc: ["'self'", 'data:', 'https:'],
       },
     },
     crossOriginEmbedderPolicy: false, // Allow embedding if needed
-    crossOriginResourcePolicy: { policy: "cross-origin" }, // Allow cross-origin resources
-  }),
+    crossOriginResourcePolicy: { policy: 'cross-origin' }, // Allow cross-origin resources
+  })
 );
 
-// CORS configuration - Vercel serverless compatible
-const localOrigins = ["http://localhost:3000", "http://localhost:5173"];
+// CORS configuration - optimized for production
+const corsOptions = {
+  origin: process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',')
+    : process.env.NODE_ENV === 'production'
+    ? false // Disable in production if not set
+    : true, // Allow all in development
+  credentials: true,
+  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'PUT', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  maxAge: 86400, // 24 hours
+};
 
-app.use(
-  cors({
-    origin: function (origin, callback) {
-      // Allow requests with no origin (mobile apps, curl, etc)
-      if (!origin) return callback(null, true);
-
-      // Allow localhost origins
-      if (localOrigins.includes(origin)) return callback(null, true);
-
-      // Allow ALL Vercel domains (*.vercel.app) - includes production & preview URLs
-      if (origin.endsWith(".vercel.app")) return callback(null, true);
-
-      // Reject all other origins
-      return callback(new Error("CORS not allowed"), false);
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    optionsSuccessStatus: 200, // Important for legacy browsers
-  }),
-);
-
-// Handle ALL preflight OPTIONS requests before routing
-app.options("*", cors());
+app.use(cors(corsOptions));
 
 // Body parsing middleware with size limits
-app.use(express.json({ limit: process.env.JSON_LIMIT || "10kb" }));
-app.use(
-  express.urlencoded({
-    extended: true,
-    limit: process.env.URLENCODED_LIMIT || "10kb",
-  }),
-);
+app.use(express.json({ limit: process.env.JSON_LIMIT || '10kb' }));
+app.use(express.urlencoded({ extended: true, limit: process.env.URLENCODED_LIMIT || '10kb' }));
 app.use(cookieParser());
 
 // Security middleware
 app.use(mongoSanitize()); // Prevent NoSQL injection
 
-// Apply rate limiting ONLY to API routes (excludes preflight OPTIONS which are handled by cors)
+// Serve uploads folder as static files
+const uploadDir = process.env.UPLOAD_DIR || path.join(__dirname, '..', '..', 'uploads');
+console.log('📁 Upload directory:', uploadDir);
+console.log('📁 Upload directory exists:', fs.existsSync(uploadDir));
+app.use('/uploads', express.static(uploadDir));
+
+// Apply general rate limiting to all API routes
 app.use(apiPrefix, generalLimiter);
 
 app.use(`${apiPrefix}/auth`, authRoutes);
@@ -82,8 +78,8 @@ app.use(`${apiPrefix}/appointments`, appointmentRoutes);
 app.use(`${apiPrefix}/patients`, patientRoutes);
 app.use(`${apiPrefix}/admin`, adminRoutes);
 
-app.get("/health", (req, res) => {
-  res.json({ success: true, message: "OK" });
+app.get('/health', (req, res) => {
+  res.json({ success: true, message: 'OK' });
 });
 
 app.use(errorHandler);

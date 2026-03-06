@@ -1,6 +1,6 @@
 # Docto Frontend
 
-Production-ready React frontend for Docto healthcare management system.
+Production-ready React frontend for Doctos - Haleema's System.
 
 ## Tech Stack
 
@@ -31,25 +31,6 @@ Production-ready React frontend for Docto healthcare management system.
    npm run build
    ```
 
-## Project Structure
-
-```
-src/
-├── components/        # Reusable components
-│   └── ProtectedRoute.jsx
-├── contexts/          # Context providers
-│   └── AuthContext.jsx
-├── pages/             # Page components
-│   ├── auth/          # Authentication pages
-│   ├── dashboards/    # Role-based dashboards
-│   └── ...
-├── config/            # Configuration files
-│   └── api.js         # Axios setup
-├── App.jsx            # Main app component
-├── main.jsx           # Entry point
-└── index.css          # Global styles
-```
-
 ## Features
 
 - ✅ JWT authentication with httpOnly cookies
@@ -58,13 +39,6 @@ src/
 - ✅ Automatic token refresh
 - ✅ Clean, reusable components
 - ✅ Tailwind CSS styling
-
-## API Integration
-
-The frontend uses Axios with interceptors to:
-- Automatically add access tokens to requests
-- Handle token refresh on 401 errors
-- Manage httpOnly cookies for refresh tokens
 
 ## Next Steps
 

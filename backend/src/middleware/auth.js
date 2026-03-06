@@ -7,6 +7,10 @@ import { ROLES } from '../models/User.js';
  * Protect routes: require valid JWT in Authorization header (Bearer) or cookie.
  * Attaches req.user = { id, role }.
  */
+
+// protect     → WHO ARE YOU?
+// restrictTo → CAN YOU DO THIS?
+
 export const protect = async (req, res, next) => {
   try {
     let token =

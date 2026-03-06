@@ -1,28 +1,32 @@
-import mongoose from 'mongoose';
-import bcrypt from 'bcryptjs';
-import validator from 'validator';
+import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
+import validator from "validator";
 
 export const ROLES = Object.freeze({
-  PATIENT: 'Patient',
-  DOCTOR: 'Doctor',
-  ADMIN: 'Admin',
+  PATIENT: "Patient",
+  DOCTOR: "Doctor",
+  ADMIN: "Admin",
 });
 
 const userSchema = new mongoose.Schema(
   {
     email: {
       type: String,
-      required: [true, 'Email is required'],
+      required: [true, "Email is required"],
       unique: true,
       lowercase: true,
       trim: true,
-      validate: [validator.isEmail, 'Invalid email'],
+      validate: [validator.isEmail, "Invalid email"],
     },
     password: {
       type: String,
-      required: [true, 'Password is required'],
-      minlength: [8, 'Password must be at least 8 characters'],
+      required: [true, "Password is required"],
+      minlength: [8, "Password must be at least 8 characters"],
       select: false,
+    },
+    photo: {
+      type: String,
+      default: "",
     },
     role: {
       type: String,
@@ -31,15 +35,15 @@ const userSchema = new mongoose.Schema(
     },
     firstName: {
       type: String,
-      required: [true, 'First name is required'],
+      required: [true, "First name is required"],
       trim: true,
-      maxlength: [50, 'First name cannot exceed 50 characters'],
+      maxlength: [20, "First name cannot exceed 20 characters"],
     },
     lastName: {
       type: String,
-      required: [true, 'Last name is required'],
+      required: [true, "Last name is required"],
       trim: true,
-      maxlength: [50, 'Last name cannot exceed 50 characters'],
+      maxlength: [20, "Last name cannot exceed 20 characters"],
     },
     avatar: {
       type: String,
@@ -59,7 +63,7 @@ const userSchema = new mongoose.Schema(
     timestamps: true,
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
-  }
+  },
 );
 
 // Single field indexes
@@ -72,8 +76,8 @@ userSchema.index({ role: 1, isActive: 1 }); // Admin: list users by role and sta
 userSchema.index({ email: 1, isActive: 1 }); // Login with active check
 userSchema.index({ createdAt: -1 }); // For sorting by creation date
 
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();
   this.password = await bcrypt.hash(this.password, 12);
   next();
 });
@@ -82,5 +86,5 @@ userSchema.methods.comparePassword = async function (candidate) {
   return bcrypt.compare(candidate, this.password);
 };
 
-const User = mongoose.model('User', userSchema);
+const User = mongoose.model("User", userSchema);
 export default User;

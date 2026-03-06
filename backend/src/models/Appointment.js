@@ -41,7 +41,7 @@ const appointmentSchema = new mongoose.Schema(
     notes: {
       type: String,
       trim: true,
-      maxlength: [1000, 'Notes cannot exceed 1000 characters'],
+      maxlength: [100, 'Notes cannot exceed 100 characters'],
     },
     consultationFee: {
       type: Number,

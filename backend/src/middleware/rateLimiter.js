@@ -1,6 +1,6 @@
 import rateLimit from 'express-rate-limit';
 
-const windowMs = Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000; // 15 minutes
+const windowMs = Number(process.env.RATE_LIMIT_WINDOW_MS) || 60 * 60 * 1000; // 15 minutes
 
 /**
  * General API rate limiter - 100 requests per 15 minutes
@@ -19,7 +19,7 @@ export const generalLimiter = rateLimit({
  */
 export const authLimiter = rateLimit({
   windowMs,
-  max: Number(process.env.RATE_LIMIT_AUTH_MAX) || 5,
+  max: Number(process.env.RATE_LIMIT_AUTH_MAX) || 50,
   message: { success: false, message: 'Too many authentication attempts, please try again later' },
   standardHeaders: true,
   legacyHeaders: false,
@@ -31,7 +31,7 @@ export const authLimiter = rateLimit({
  */
 export const uploadLimiter = rateLimit({
   windowMs,
-  max: Number(process.env.RATE_LIMIT_UPLOAD_MAX) || 10,
+  max: Number(process.env.RATE_LIMIT_UPLOAD_MAX) || 50,
   message: { success: false, message: 'Too many upload requests, please try again later' },
   standardHeaders: true,
   legacyHeaders: false,

@@ -156,6 +156,7 @@ export const AuthProvider = ({ children }) => {
     register,
     logout,
     refreshToken,
+    fetchCurrentUser,
     isAuthenticated: !!user,
     isPatient: user?.role === 'Patient',
     isDoctor: user?.role === 'Doctor',

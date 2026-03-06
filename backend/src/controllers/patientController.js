@@ -5,6 +5,12 @@ import Appointment from '../models/Appointment.js';
 import { ApiError } from '../utils/ApiError.js';
 import { ROLES } from '../models/User.js';
 import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const uploadDir = process.env.UPLOAD_DIR || path.join(__dirname, '..', '..', 'uploads');
 
 /**
  * GET /patients/doctors - Enhanced doctor listing for patients
@@ -131,7 +137,7 @@ export const uploadLabReport = async (req, res, next) => {
       appointment: appointmentId || null,
       reportName: reportName.trim(),
       reportType: reportType.trim(),
-      filePath: req.file.path,
+      filePath: req.file.filename, // Store just the filename, not full path
       fileName: req.file.originalname,
       fileSize: req.file.size,
       mimeType: req.file.mimetype,
@@ -252,8 +258,9 @@ export const deleteLabReport = async (req, res, next) => {
     }
 
     // Delete file from filesystem
-    if (fs.existsSync(labReport.filePath)) {
-      fs.unlinkSync(labReport.filePath);
+    const fullFilePath = path.join(uploadDir, labReport.filePath);
+    if (fs.existsSync(fullFilePath)) {
+      fs.unlinkSync(fullFilePath);
     }
 
     await LabReport.findByIdAndDelete(labReport._id);

@@ -3,13 +3,23 @@ import { ApiError } from '../utils/ApiError.js';
 import { ROLES } from '../models/User.js';
 
 function sanitizeUser(user) {
+  // Construct full avatar URL if avatar exists
+  let avatarUrl = null;
+  if (user.avatar) {
+    // Avatar is now just the filename, construct full URL
+    const baseUrl = process.env.BACKEND_URL || 'http://localhost:5000';
+    avatarUrl = `${baseUrl}/uploads/${user.avatar}`;
+    console.log('🎯 Avatar stored:', user.avatar);
+    console.log('🎯 Avatar URL constructed:', avatarUrl);
+  }
+
   return {
     id: user._id,
     email: user.email,
     role: user.role,
     firstName: user.firstName,
     lastName: user.lastName,
-    avatar: user.avatar,
+    avatar: avatarUrl,
     isActive: user.isActive,
     createdAt: user.createdAt,
   };
@@ -32,7 +42,7 @@ export const getMe = async (req, res, next) => {
 
 /**
  * PATCH /users/me - update current user (protected)
- * Body: firstName, lastName (and optionally avatar URL if set elsewhere)
+ * Body: firstName, lastName (and optionally avatar file)
  */
 export const updateMe = async (req, res, next) => {
   try {
@@ -40,7 +50,11 @@ export const updateMe = async (req, res, next) => {
     const updates = {};
     if (firstName !== undefined) updates.firstName = firstName.trim();
     if (lastName !== undefined) updates.lastName = lastName.trim();
-    if (req.file?.path) updates.avatar = req.file.path;
+    
+    // Store only filename, not full system path
+    if (req.file?.filename) {
+      updates.avatar = req.file.filename;
+    }
 
     const user = await User.findByIdAndUpdate(
       req.user.id,

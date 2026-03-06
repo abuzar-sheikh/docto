@@ -59,10 +59,8 @@ export const validateRegister = [
     .withMessage('First name contains invalid characters'),
   body('lastName')
     .trim()
-    .notEmpty()
-    .withMessage('Last name is required')
-    .isLength({ min: 1, max: 50 })
-    .withMessage('Last name must be between 1 and 50 characters')
+    .isLength({ max: 20 })
+    .withMessage('Last name must be between 1 and 20 characters')
     .matches(/^[a-zA-Z\s'-]+$/)
     .withMessage('Last name contains invalid characters'),
   body('role')
@@ -158,6 +156,29 @@ export const validateDoctorProfile = [
  */
 export const validateAvailability = [
   body('dayOfWeek')
+    .optional()
+    .isInt({ min: 0, max: 6 })
+    .withMessage('Day of week must be between 0 (Sunday) and 6 (Saturday)'),
+  body('startTime')
+    .optional()
+    .matches(/^([0-1][0-9]|2[0-3]):[0-5][0-9]$/)
+    .withMessage('Start time must be in HH:MM format (24-hour)'),
+  body('endTime')
+    .optional()
+    .matches(/^([0-1][0-9]|2[0-3]):[0-5][0-9]$/)
+    .withMessage('End time must be in HH:MM format (24-hour)'),
+  body('isAvailable')
+    .optional()
+    .isBoolean()
+    .withMessage('isAvailable must be a boolean'),
+  handleValidationErrors,
+];
+
+/**
+ * Validation rules for availability creation (requires all fields).
+ */
+export const validateAvailabilityCreate = [
+  body('dayOfWeek')
     .notEmpty()
     .withMessage('Day of week is required')
     .isInt({ min: 0, max: 6 })
@@ -225,8 +246,8 @@ export const validateCompleteAppointment = [
   body('notes')
     .optional()
     .trim()
-    .isLength({ max: 1000 })
-    .withMessage('Notes cannot exceed 1000 characters'),
+    .isLength({ max: 100 })
+    .withMessage('Notes cannot exceed 100 characters'),
   handleValidationErrors,
 ];
 
